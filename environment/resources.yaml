@@ -1,0 +1,42 @@
+# Tools this Skill looks for at run time, and what happens without each.
+# Nothing here is required to *produce* a deck: the package writer is stdlib-only.
+# What changes is what the run can *verify* and *export*.
+
+required:
+  - name: python
+    version: ">=3.9"
+    why: stdlib zipfile / xml.etree / struct only; no third-party import on the main path
+  - name: poppler-free-text-path
+    why: >
+      PDF material is read with pdftotext when present, then a stdlib fallback.
+      A scanned PDF yields no text; the run says so instead of inventing lines.
+
+optional:
+  - name: soffice | libreoffice
+    provides: PDF export and (with pdftoppm or PyMuPDF) per-page PNG previews
+    without_it: >
+      render_report.json states mode "unavailable"; no PDF or PNG path is written,
+      no file claims an export, result.json status stays "partial".
+  - name: pdftoppm
+    provides: PDF -> PNG previews
+    without_it: PDF only; mode "partial"
+  - name: PyMuPDF (fitz)
+    provides: PDF -> PNG previews when pdftoppm is absent
+    without_it: PDF only; mode "partial"
+  - name: fc-list (fontconfig)
+    provides: checking the theme's declared faces against installed fonts
+    without_it: font substitution reported as "unknown" — never as "none"
+  - name: pdftotext
+    provides: better PDF text extraction than the stdlib fallback
+    without_it: fewer usable sentences from a PDF; the limitation is recorded
+
+limits:
+  skill_resources: at most 50 UTF-8 text files, 500 KB each, 2 MB total, no symlinks
+  runtime_budget: 64 model requests, 900 s, 16384 tokens per response (platform)
+  deck_constraints: >
+    slide count and aspect come from the case; the Skill never adds or drops a
+    page to solve a density problem, and never changes the canvas.
+
+notes:
+  - "The template is an input, never an output: master/layouts/theme are copied, not regenerated."
+  - "tools/mk_template.py builds synthetic fixtures for the tests; it is not shipped as a case answer."
