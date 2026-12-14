@@ -365,19 +365,21 @@ def _contract_fields(contract):
 def _resolve_field(name, artifacts):
     low = name.lower()
     table = (
-        (("status", "state"), artifacts["status"]),
-        (("slide", "deck", "pptx", "presentation", "演示", "幻灯片"), artifacts["deck"]),
-        (("pdf", "render", "preview", "导出", "渲染"), artifacts["pdf"]),
+        # most specific first: "slide_evidence_map" is evidence, not the deck
+        (("status", "state", "状态"), artifacts["status"]),
         (("evidence", "source", "mapping", "证据", "定位", "来源"), artifacts["evidence"]),
         (("notes", "script", "讲稿", "备注"), artifacts["notes"]),
-        (("template", "inherit", "master", "layout", "模板", "母版", "版式"), artifacts["template"]),
+        (("template", "inherit", "master", "layout", "fidelity", "模板", "母版", "版式"),
+         artifacts["template"]),
         (("audit", "check", "validation", "核验", "检查"), artifacts["audit"]),
         (("plan", "storyboard", "outline", "结构", "大纲"), artifacts["plan"]),
         (("version", "change", "log", "版本", "修改"), artifacts["change"]),
         (("uncertainty", "limit", "risk", "不确定", "限制"), artifacts["limits"]),
-        (("report", "summary", "报告", "说明"), artifacts["report"]),
+        (("pdf", "render", "preview", "导出", "渲染"), artifacts["pdf"]),
         (("figure", "chart", "图表"), artifacts["figures"]),
         (("time", "timing", "duration", "时间", "时长"), artifacts["timing"]),
+        (("report", "summary", "报告", "说明"), artifacts["report"]),
+        (("slide", "deck", "pptx", "presentation", "演示", "幻灯片"), artifacts["deck"]),
     )
     for keys, value in table:
         if any(key in low for key in keys):
